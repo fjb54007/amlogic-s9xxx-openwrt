@@ -453,7 +453,14 @@ jobs:
           ln -sf /builder/openwrt ${{ github.workspace }}/openwrt
           ln -sf /builder/openwrt /home/runner/work/_actions/ophub/amlogic-s9xxx-openwrt/main/openwrt
 
-          curl -fsSL "https://github.com/fjb54007/amlogic-s9xxx-openwrt/releases/download/istoreos/openwrt_s905d_istoreos-25.12.6.img.gz" -o "${armsr_tarfile_path}/istoreos-n1.img.gz"
+          mkdir -p /tmp/mnt
+          curl -fsSL "https://github.com/fjb54007/amlogic-s9xxx-openwrt/releases/download/istoreos/openwrt_s905d_istoreos-25.12.6.img.gz" -o /tmp/istoreos.img.gz
+          gzip -d /tmp/istoreos.img.gz
+          LOOP_DEV=$(sudo losetup --find --show --partscan /tmp/istoreos.img)
+          sudo mount ${LOOP_DEV}p2 /tmp/mnt
+          sudo tar -czf "${armsr_tarfile_path}/openwrt-armsr-armv8-generic-rootfs.tar.gz" -C /tmp/mnt .
+          sudo umount /tmp/mnt && sudo losetup -d ${LOOP_DEV}
+
 
 
           echo "build_tag=OpenWrt_${{ matrix.branch }}_${{ inputs.openwrt_storage }}_$(date +"%Y.%m")" >> ${GITHUB_ENV}
@@ -467,7 +474,7 @@ jobs:
         if: ${{ steps.down.outputs.status == 'success' && !cancelled() }}
         uses: ophub/amlogic-s9xxx-openwrt@main
         with:
-          openwrt_path: openwrt/output/istoreos-n1.img.gz
+          openwrt_path: openwrt/output/*rootfs.tar.gz
           openwrt_ip: ${{ inputs.openwrt_ip }}
           openwrt_board: ${{ inputs.openwrt_board }}
           openwrt_kernel: ${{ inputs.openwrt_kernel }}
