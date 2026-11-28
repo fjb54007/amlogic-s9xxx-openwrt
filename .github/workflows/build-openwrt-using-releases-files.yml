@@ -455,7 +455,7 @@ jobs:
 
           mkdir -p /tmp/mnt
           curl -fsSL "https://github.com/fjb54007/amlogic-s9xxx-openwrt/releases/download/istoreos/openwrt_s905d_istoreos-25.12.6.img.gz" -o /tmp/istoreos.img.gz
-          gzip -d /tmp/istoreos.img.gz
+          gzip -d /tmp/istoreos.img.gz || true
           LOOP_DEV=$(sudo losetup --find --show --partscan /tmp/istoreos.img)
           sudo mount ${LOOP_DEV}p2 /tmp/mnt
           sudo tar -czf "${armsr_tarfile_path}/openwrt-armsr-armv8-generic-rootfs.tar.gz" -C /tmp/mnt .
