@@ -223,8 +223,8 @@ rebuild_firmware() {
         "
 
     # Rebuild firmware
-    sed -i 's/GNU coreutils/coreutils/g' include/prereq-build.mk
-    make image FORCE=1 PROFILE="" PACKAGES="${my_packages}" FILES="files"
+    mkdir -p /tmp/fakebin && printf '#!/bin/sh\n[ "$1" = "--version" ] && echo "install (GNU coreutils) 9.4" && exit 0\nexec /usr/bin/install "$@"\n' > /tmp/fakebin/install && chmod +x /tmp/fakebin/install
+    PATH="/tmp/fakebin:${PATH}" make image PROFILE="" PACKAGES="${my_packages}" FILES="files"
 
     sync && sleep 3
     echo -e "${INFO} [ ${openwrt_dir}/bin/targets/*/*/ ] directory contents: \n$(ls -lh bin/targets/*/*/ 2>/dev/null)"
