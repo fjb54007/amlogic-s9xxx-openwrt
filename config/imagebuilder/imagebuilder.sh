@@ -223,6 +223,7 @@ rebuild_firmware() {
         "
 
     # Rebuild firmware
+    sed -i 's/GNU coreutils/coreutils/g' include/prereq-build.mk
     make image FORCE=1 PROFILE="" PACKAGES="${my_packages}" FILES="files"
 
     sync && sleep 3
