@@ -223,8 +223,9 @@ rebuild_firmware() {
         "
 
     # Rebuild firmware
-    [[ -f "repositories" ]] && ls packages/*.apk >/dev/null 2>&1 && (cd packages && ../staging_dir/host/bin/apk mkndx --allow-untrusted -o packages.adb *.apk) && sed -i "1i file://${PWD}/packages/packages.adb" repositories
-    make image APK_FLAGS="--allow-untrusted" PROFILE="" PACKAGES="${my_packages}" FILES="files"
+    [[ -f "repositories" ]] && ls packages/*.apk >/dev/null 2>&1 && (cd packages && ../staging_dir/host/bin/apk mkndx --allow-untrusted -o packages.adb *.apk) && sed -i "1i ${PWD}/packages/packages.adb" repositories
+    mkdir -p /tmp/fakebin && printf '#!/bin/sh\nexec "%s/staging_dir/host/bin/apk" --allow-untrusted "$@"\n' "${PWD}" > /tmp/fakebin/apk && chmod +x /tmp/fakebin/apk
+    PATH="/tmp/fakebin:${PATH}" make image PROFILE="" PACKAGES="${my_packages}" FILES="files"
 
     sync && sleep 3
     echo -e "${INFO} [ ${openwrt_dir}/bin/targets/*/*/ ] directory contents: \n$(ls -lh bin/targets/*/*/ 2>/dev/null)"
