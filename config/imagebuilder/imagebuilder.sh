@@ -217,11 +217,13 @@ rebuild_firmware() {
         luci-mod-status luci-mod-system luci-proto-3g luci-proto-ipip luci-proto-ipv6 \
         luci-proto-ncm luci-proto-openconnect luci-proto-ppp luci-proto-qmi luci-proto-relay \
         \
+        luci-app-amlogic luci-i18n-amlogic-zh-cn \
         \
         ${config_list} \
         "
 
     # Rebuild firmware
+    [[ -f "local-build.key" ]] && ls packages/*.apk >/dev/null 2>&1 && ./staging_dir/host/bin/apk adbsign --sign-key local-build.key packages/*.apk && (cd packages && ../staging_dir/host/bin/apk mkndx --sign-key ../local-build.key -o packages.adb *.apk) && sed -i "1i ${PWD}/packages/packages.adb" repositories
     make image PROFILE="" PACKAGES="${my_packages}" FILES="files"
 
     sync && sleep 3
