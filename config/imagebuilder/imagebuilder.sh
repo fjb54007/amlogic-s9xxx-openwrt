@@ -73,12 +73,12 @@ download_imagebuilder() {
     else
         download_url="downloads.openwrt.org"
     fi
-    download_file="https://${download_url}/releases/${op_branch}/targets/armsr/armv8/${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.tar.xz"
+    download_file="https://${download_url}/releases/${op_branch}/targets/armsr/armv8/${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.tar.zst"
     curl -fsSOL ${download_file}
     [[ "${?}" -eq "0" ]] || error_msg "Failed to download: [ ${download_file} ]"
 
     # Unzip and change the directory name
-    tar -xvf *-imagebuilder-*.tar.xz -C . && sync && rm -f *-imagebuilder-*.tar.xz
+    tar -I zstd -xvf *-imagebuilder-*.tar.zst -C . && sync && rm -f *-imagebuilder-*.tar.zst
     mv -f *-imagebuilder-* ${openwrt_dir}
 
     sync && sleep 3
@@ -223,8 +223,7 @@ rebuild_firmware() {
         "
 
     # Rebuild firmware
-    mkdir -p /tmp/fakebin && printf '#!/bin/sh\n[ "$1" = "--version" ] && echo "install (GNU coreutils) 9.4" && exit 0\nexec /usr/bin/install "$@"\n' > /tmp/fakebin/install && chmod +x /tmp/fakebin/install
-    PATH="/tmp/fakebin:${PATH}" make image PROFILE="" PACKAGES="${my_packages}" FILES="files"
+    make image PROFILE="" PACKAGES="${my_packages}" FILES="files"
 
     sync && sleep 3
     echo -e "${INFO} [ ${openwrt_dir}/bin/targets/*/*/ ] directory contents: \n$(ls -lh bin/targets/*/*/ 2>/dev/null)"
