@@ -224,7 +224,7 @@ rebuild_firmware() {
 
     # Rebuild firmware
     [[ -f "repositories" ]] && ls packages/*.apk >/dev/null 2>&1 && (cd packages && ../staging_dir/host/bin/apk mkndx --allow-untrusted -o packages.adb *.apk) && sed -i "1i file://${PWD}/packages/packages.adb" repositories
-    make image PROFILE="" PACKAGES="${my_packages}" FILES="files"
+    make image APK_FLAGS="--allow-untrusted" PROFILE="" PACKAGES="${my_packages}" FILES="files"
 
     sync && sleep 3
     echo -e "${INFO} [ ${openwrt_dir}/bin/targets/*/*/ ] directory contents: \n$(ls -lh bin/targets/*/*/ 2>/dev/null)"
