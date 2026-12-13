@@ -217,15 +217,12 @@ rebuild_firmware() {
         luci-mod-status luci-mod-system luci-proto-3g luci-proto-ipip luci-proto-ipv6 \
         luci-proto-ncm luci-proto-openconnect luci-proto-ppp luci-proto-qmi luci-proto-relay \
         \
-        luci-app-amlogic luci-i18n-amlogic-zh-cn \
         \
         ${config_list} \
         "
 
     # Rebuild firmware
-    [[ -f "repositories" ]] && ls packages/*.apk >/dev/null 2>&1 && (cd packages && ../staging_dir/host/bin/apk mkndx --allow-untrusted -o packages.adb *.apk) && sed -i "1i ${PWD}/packages/packages.adb" repositories
-    mkdir -p /tmp/fakebin && printf '#!/bin/sh\nexec "%s/staging_dir/host/bin/apk" --allow-untrusted "$@"\n' "${PWD}" > /tmp/fakebin/apk && chmod +x /tmp/fakebin/apk
-    PATH="/tmp/fakebin:${PATH}" make image PROFILE="" PACKAGES="${my_packages}" FILES="files"
+    make image PROFILE="" PACKAGES="${my_packages}" FILES="files"
 
     sync && sleep 3
     echo -e "${INFO} [ ${openwrt_dir}/bin/targets/*/*/ ] directory contents: \n$(ls -lh bin/targets/*/*/ 2>/dev/null)"
