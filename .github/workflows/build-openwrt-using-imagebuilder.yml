@@ -22,6 +22,7 @@ on:
           - openwrt:24.10.8
           - immortalwrt:25.12.2
           - immortalwrt:24.10.6
+          - immortalwrt:23.05.7
           - immortalwrt:23.05.4
       openwrt_board:
         description: "Select device board"
