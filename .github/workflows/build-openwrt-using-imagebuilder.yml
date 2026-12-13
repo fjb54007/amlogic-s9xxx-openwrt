@@ -8,7 +8,7 @@
 
 name: Build OpenWrt using ImageBuilder
 env:
-  FORCE: 1
+  FORCE: "1"
 on:
   repository_dispatch:
   workflow_dispatch:
